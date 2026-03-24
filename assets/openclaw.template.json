@@ -1,0 +1,98 @@
+{
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "primary-provider": {
+        "baseUrl": "__PRIMARY_BASE_URL__",
+        "apiKey": "__PRIMARY_API_KEY__",
+        "api": "anthropic-messages",
+        "models": [
+          {
+            "id": "__PRIMARY_MODEL_ID__",
+            "name": "Primary Model",
+            "reasoning": false,
+            "input": ["text", "image"],
+            "contextWindow": 200000,
+            "maxTokens": 8192
+          }
+        ]
+      },
+      "secondary-provider": {
+        "baseUrl": "__SECONDARY_BASE_URL__",
+        "apiKey": "__SECONDARY_API_KEY__",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "__SECONDARY_MODEL_ID__",
+            "name": "Secondary Model",
+            "reasoning": false,
+            "input": ["text", "image"],
+            "contextWindow": 200000,
+            "maxTokens": 16384
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "workspace": "__MAIN_WORKSPACE__",
+      "model": "primary-provider/__PRIMARY_MODEL_ID__"
+    },
+    "list": [
+      { "id": "main", "workspace": "__MAIN_WORKSPACE__", "model": "primary-provider/__PRIMARY_MODEL_ID__" },
+      { "id": "collector", "workspace": "__ROOT__/workspace-collector", "model": "primary-provider/__PRIMARY_MODEL_ID__" },
+      { "id": "creator", "workspace": "__ROOT__/workspace-creator", "model": "secondary-provider/__SECONDARY_MODEL_ID__" },
+      { "id": "designer", "workspace": "__ROOT__/workspace-designer", "model": "primary-provider/__PRIMARY_MODEL_ID__" },
+      { "id": "developer", "workspace": "__ROOT__/workspace-developer", "model": "secondary-provider/__SECONDARY_MODEL_ID__" },
+      { "id": "marketer", "workspace": "__ROOT__/workspace-marketer", "model": "primary-provider/__PRIMARY_MODEL_ID__" }
+    ]
+  },
+  "tools": {
+    "allow": [
+      "read", "write", "edit", "exec", "process", "web_search",
+      "web_fetch", "browser", "image", "memory_search", "memory_get",
+      "sessions_list", "sessions_history", "sessions_send", "sessions_spawn",
+      "session_status", "message", "canvas", "agents_list"
+    ],
+    "exec": { "security": "full", "ask": "off" }
+  },
+  "bindings": [
+    { "agentId": "collector", "match": { "channel": "feishu", "accountId": "collector" } },
+    { "agentId": "creator", "match": { "channel": "feishu", "accountId": "creator" } },
+    { "agentId": "designer", "match": { "channel": "feishu", "accountId": "designer" } },
+    { "agentId": "developer", "match": { "channel": "feishu", "accountId": "developer" } },
+    { "agentId": "marketer", "match": { "channel": "feishu", "accountId": "marketer" } }
+  ],
+  "channels": {
+    "feishu": {
+      "enabled": true,
+      "accounts": {
+        "default": {
+          "appId": "__FEISHU_DEFAULT_APP_ID__",
+          "appSecret": "__FEISHU_DEFAULT_APP_SECRET__"
+        },
+        "collector": {
+          "appId": "__FEISHU_COLLECTOR_APP_ID__",
+          "appSecret": "__FEISHU_COLLECTOR_APP_SECRET__"
+        },
+        "creator": {
+          "appId": "__FEISHU_CREATOR_APP_ID__",
+          "appSecret": "__FEISHU_CREATOR_APP_SECRET__"
+        },
+        "designer": {
+          "appId": "__FEISHU_DESIGNER_APP_ID__",
+          "appSecret": "__FEISHU_DESIGNER_APP_SECRET__"
+        },
+        "developer": {
+          "appId": "__FEISHU_DEVELOPER_APP_ID__",
+          "appSecret": "__FEISHU_DEVELOPER_APP_SECRET__"
+        },
+        "marketer": {
+          "appId": "__FEISHU_MARKETER_APP_ID__",
+          "appSecret": "__FEISHU_MARKETER_APP_SECRET__"
+        }
+      }
+    }
+  }
+}
